@@ -1,0 +1,12 @@
+# Local development override (loopback-only port bindings).
+# Usage: docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d
+services:
+  alloy:
+    ports:
+      - "127.0.0.1:${OTLP_GRPC_PORT:-4317}:4317"
+      - "127.0.0.1:${OTLP_HTTP_PORT:-4318}:4318"
+      - "127.0.0.1:${FARO_PORT:-12347}:12347"
+      - "127.0.0.1:${ALLOY_UI_PORT:-12345}:12345"
+  grafana:
+    ports:
+      - "127.0.0.1:${GRAFANA_PORT:-3000}:3000"

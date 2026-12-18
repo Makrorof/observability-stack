@@ -5,12 +5,15 @@
 # or application stack. Ingests OpenTelemetry (OTLP) traces, metrics, logs,
 # and Grafana Faro browser Real User Monitoring (RUM).
 #
-# Ports exposed:
-#   - 3000  : Grafana Web UI
+# Internal ports exposed on `observability-net` (no public host port bindings):
+#   - 3000  : Grafana Web UI (route via reverse proxy / Traefik on HTTPS :443)
 #   - 4317  : Alloy OTLP gRPC receiver (traces, metrics, logs)
 #   - 4318  : Alloy OTLP HTTP receiver (traces, metrics, logs)
-#   - 12347 : Alloy Faro receiver (/collect endpoint for frontend RUM)
+#   - 12347 : Alloy Faro receiver (/collect endpoint via Traefik HTTPS :443)
 #   - 12345 : Alloy internal UI & debug metrics
+#
+# For local development with loopback-only (127.0.0.1) host ports:
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d
 # =============================================================================
 
 name: observability
@@ -29,11 +32,11 @@ services:
       FARO_CORS_ALLOWED_ORIGINS: "${FARO_CORS_ALLOWED_ORIGINS:-*}"
     volumes:
       - alloy-data:/var/lib/alloy/data
-    ports:
-      - "${OTLP_GRPC_PORT:-4317}:4317"
-      - "${OTLP_HTTP_PORT:-4318}:4318"
-      - "${FARO_PORT:-12347}:12347"
-      - "${ALLOY_UI_PORT:-12345}:12345"
+    expose:
+      - "4317"
+      - "4318"
+      - "12347"
+      - "12345"
     depends_on:
       - prometheus
       - tempo
@@ -121,8 +124,8 @@ services:
       GF_AUTH_ANONYMOUS_ORG_ROLE: "${GF_AUTH_ANONYMOUS_ORG_ROLE:-Admin}"
     volumes:
       - grafana-data:/var/lib/grafana
-    ports:
-      - "${GRAFANA_PORT:-3000}:3000"
+    expose:
+      - "3000"
     depends_on:
       - prometheus
       - tempo
